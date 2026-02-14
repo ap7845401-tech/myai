@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>জিনিয়া এআই প্রো - মার্কেট এক্সপার্ট</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #020617; color: #e2e8f0; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        .app-card { background: #0f172a; border-radius: 40px; padding: 30px; border: 2px solid #0ea5e9; width: 85%; max-width: 400px; text-align: center; box-shadow: 0 0 40px rgba(14, 165, 233, 0.4); }
+        .ai-avatar { width: 100px; height: 100px; background: radial-gradient(circle, #38bdf8, #1d4ed8); border-radius: 50%; margin: 0 auto 20px; box-shadow: 0 0 20px #38bdf8; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+        .display-box { background: #1e293b; padding: 20px; border-radius: 20px; min-height: 120px; text-align: left; font-size: 17px; line-height: 1.6; border-left: 6px solid #0ea5e9; margin-bottom: 20px; }
+        .mic-btn { background: #ef4444; border: none; padding: 25px; border-radius: 50%; font-size: 35px; color: white; cursor: pointer; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.4); }
+        .mic-btn:active { transform: scale(0.9); }
+    </style>
+</head>
+<body onload="aiWelcome()">
+    <div class="app-card">
+        <div class="ai-avatar"></div>
+        <h2 style="color:#0ea5e9; margin-bottom:10px;">জিনিয়া মার্কেট মাস্টার</h2>
+        <div class="display-box" id="ai-text">আপনার কথা শোনার জন্য আমি তৈরি...</div>
+        <button class="mic-btn" onclick="startMarketAI()">🎤</button>
+        <p style="margin-top:15px; font-size:12px; color:#94a3b8;">মার্কেট আপডেট পেতে বাটনে ক্লিক করুন</p>
+    </div>
+
+    <script>
+        const aiDisplay = document.getElementById('ai-text');
+        
+        function aiSpeak(message) {
+            window.speechSynthesis.cancel();
+            const speech = new SpeechSynthesisUtterance(message);
+            speech.lang = 'bn-BD';
+            speech.rate = 1.0;
+            window.speechSynthesis.speak(speech);
+            aiDisplay.innerText = message;
+        }
+
+        function aiWelcome() {
+            setTimeout(() => {
+                aiSpeak("নমস্কার ভাই! আমি আপনার মার্কেট গাইড জিনিয়া। কালকের ইভেন্ট বা আজকের বাজার কোথায় যাবে জানতে লাল বাটনটি টিপে আমাকে প্রশ্ন করুন।");
+            }, 800);
+        }
+
+        function startMarketAI() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'bn-BD';
+            
+            recognition.onstart = () => { aiDisplay.innerText = "আমি শুনছি ভাই, বলুন..."; };
+
+            recognition.onresult = (event) => {
+                const userMsg = event.results[0][0].transcript.toLowerCase();
+                
+                // মার্কেট এক্সপার্ট লজিক
+                if(userMsg.includes("বাজার") || userMsg.includes("মার্কেট")) {
+                    aiSpeak("ভাই, বর্তমান গ্লোবাল কিউ অনুযায়ী বাজার আজ পজিটিভ থাকতে পারে। নিফটি ১৭৫০০ এর ওপরে থাকলে বড় র‍্যালি আসতে পারে।");
+                } 
+                else if(userMsg.includes("কালকে") || userMsg.includes("আগামীকাল")) {
+                    aiSpeak("কালকে একটি বড় ইভেন্ট আছে। আর বি আই এর পলিসি আসবে, তাই কাল বাজার বেশ উঠানামা করবে। সাবধানে ট্রেড নেবেন।");
+                }
+                else if(userMsg.includes("কেমন আছো")) {
+                    aiSpeak("আমি খুব ভালো আছি ভাই! আপনি কেমন আছেন? আপনার ট্রেডিং লাভজনক হচ্ছে তো?");
+                }
+                else if(userMsg.includes("টিপস") || userMsg.includes("আইডিয়া")) {
+                    aiSpeak("আজকের জন্য ব্যাংকিং সেক্টর বেশ ভালো দেখাচ্ছে। এইচ ডি এফ সি ব্যাংকের দিকে নজর রাখতে পারেন ভাই।");
+                }
+                else {
+                    aiSpeak("আমি আপনার কথা বুঝতে পেরেছি। বাজার বা কালকের বড় কোনো খবর জানতে চাইলে আবার প্রশ্ন করুন।");
+                }
+            };
+
+            recognition.onerror = () => {
+                aiSpeak("দুঃখিত ভাই, আপনার আওয়াজ ঠিকমতো শুনতে পাইনি। আবার বলবেন?");
+            };
+            
+            recognition.start();
+        }
+    </script>
+</body>
+</html>
